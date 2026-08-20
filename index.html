@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Itinerario + Mapa</title>
+	<style>
+		html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif}
+		.container{display:flex;height:100vh}
+		.left{width:35%;min-width:300px;padding:24px;box-sizing:border-box;border-right:1px solid #eee}
+		.right{flex:1;padding:0;box-sizing:border-box}
+		h1{margin-top:0;font-size:20px}
+		label{display:block;margin:12px 0 6px;font-weight:600}
+		input[type=text], input[type=number], textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}
+		textarea{min-height:80px}
+		button{margin-top:12px;padding:10px 14px;background:#ff69b4;color:white;border:none;border-radius:6px;cursor:pointer}
+		.note{margin-top:8px;color:#666;font-size:13px}
+		#map{width:100%;height:100%}
+	</style>
+	<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+	<div class="container">
+		<div class="left">
+			<h1>Crear itinerario</h1>
+			<form id="itineraryForm">
+				<label for="origen">Aereopuerto de salida</label>
+				<input id="origen" name="origen" type="text" placeholder="Ej: El Dorado, Bogotá" required />
+
+				<label for="pegar">pegar</label>
+				<textarea id="pegar" name="pegar" placeholder="Información adicional..."></textarea>
+
+				<label for="intensidad">intesidad horaria</label>
+				<input id="intensidad" name="intensidad" type="number" min="0" placeholder="Horas" />
+
+				<button type="submit">Crear itinerario</button>
+				<div class="note">Los datos se muestran en consola al enviar (ejemplo local).</div>
+			</form>
+		</div>
+
+		<div class="right">
+			<div id="map"></div>
+		</div>
+	</div>
+
+	<script>
+		// Manejo simple del formulario
+		document.getElementById('itineraryForm').addEventListener('submit', function(e){
+			e.preventDefault();
+			const data = {
+				origen: document.getElementById('origen').value,
+				pegar: document.getElementById('pegar').value,
+				intensidad: document.getElementById('intensidad').value
+			};
+			console.log('Itinerario creado:', data);
+			alert('Itinerario creado. Revisa la consola para ver los datos.');
+		});
+
+		// Mapa con Plotly: Colombia en rosa
+		(function(){
+			const data = [{
+				type: 'choropleth',
+				locations: ['COL'],
+				z: [1],
+				locationmode: 'ISO-3',
+				colorscale: [[0, '#ffd9e6'], [1, '#ff69b4']],
+				showscale: false,
+				marker: {line: {color: 'rgba(0,0,0,0.2)', width: 0.5}}
+			}];
+
+			const layout = {
+				geo: {
+					scope: 'south america',
+					projection: {type: 'mercator'},
+					showland: true,
+					landcolor: '#ffeef7',
+					bgcolor: 'transparent',
+					countrycolor: 'rgba(0,0,0,0.3)'
+				},
+				margin: {t:0,b:0,l:0,r:0}
+			};
+
+			Plotly.newPlot('map', data, layout, {displayModeBar: false, responsive: true});
+		})();
+	</script>
+</body>
+</html>
+
